@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#503323"><title>Musubi Mood | Business Manager</title>
+<style>
+:root{--ink:#30241d;--muted:#76675d;--brown:#503323;--brown2:#79533b;--cream:#fbf5ee;--line:#eadfd5;--green:#28664d;--red:#a33d32;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f6f0e9;color:var(--ink);font:14px/1.45 Inter,system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#503323,#79533b);color:white;padding:23px max(16px,calc((100% - 1100px)/2)) 20px}
+.brand{font-size:11px;letter-spacing:2px;opacity:.8}h1{margin:3px 0;font-size:27px}header p{margin:0;opacity:.85}
+nav{display:flex;gap:7px;overflow:auto;padding:12px max(12px,calc((100% - 1100px)/2));background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;margin:0;background:#f4ece4;color:var(--brown);padding:9px 13px}nav button.active{background:var(--brown);color:#fff}
+main{max-width:1100px;margin:20px auto;padding:0 14px 50px}.page{display:none}.page.active{display:block}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin:0 0 14px;box-shadow:0 4px 15px #50332308}
+h2{font-size:18px;margin:0 0 12px;color:var(--brown)}h3{font-size:14px;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select{width:100%;min-width:0;border:1px solid #d9cabe;border-radius:8px;padding:9px;background:#fffdfa;color:var(--ink);font:inherit}
+button{border:0;border-radius:8px;padding:9px 12px;background:var(--brown);color:#fff;font-weight:650;cursor:pointer;margin:5px 5px 0 0}button.light{background:#f2e8df;color:var(--brown)}button.danger{background:#f8e8e5;color:var(--red)}button.small{font-size:12px;padding:6px 8px;margin:0}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{padding:8px 6px;border-bottom:1px solid #f0e8e1;text-align:left;vertical-align:middle}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px}td input{min-width:75px;padding:7px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{background:var(--cream);padding:13px;border-radius:12px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:20px;color:var(--brown);display:block;margin-top:3px}
+.muted{color:var(--muted);font-size:12px}.notice{background:#fff8e9;border:1px solid #f0dfb9;padding:10px 12px;border-radius:10px;color:#6c512b;font-size:12px;margin:8px 0 12px}
+.status{font-size:12px;color:var(--green);margin-left:6px}.empty{padding:18px;text-align:center;color:var(--muted)}.rowend{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.totalrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line)}.price{font-weight:750;color:var(--green)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header{padding:20px 16px}}
+</style></head><body>
+<header><div class="brand">SMALL BUSINESS MANAGEMENT</div><h1>Musubi Mood</h1><p>Inventory · Production · Costing · Sales</p></header>
+<nav id="tabs">
+<button class="active" data-page="dashboard">Dashboard</button><button data-page="inventory">Inventory & Purchases</button><button data-page="production">Batch Production</button><button data-page="equipment">Equipment</button><button data-page="sales">Sales & Reports</button>
+</nav>
+<main>
+<section class="page active" id="dashboard">
+<div class="panel"><div class="rowend"><h2>Business overview</h2><span class="status" id="saveStatus">● Auto-save on this device</span></div>
+<div class="cards">
+<div class="metric"><small>Inventory value</small><strong id="dashStock">₱0.00</strong></div>
+<div class="metric"><small>Batches recorded</small><strong id="dashBatches">0</strong></div>
+<div class="metric"><small>Musubi produced</small><strong id="dashProduced">0</strong></div>
+<div class="metric"><small>Sales recorded</small><strong id="dashSales">₱0.00</strong></div>
+</div></div>
+<div class="panel"><h2>Quick guide</h2><ol><li>Add each purchased ingredient in <b>Inventory & Purchases</b>.</li><li>Enter the quantity used for one batch in <b>Batch Production</b>.</li><li>Record the batch. The app deducts only what was used; leftover ingredients stay in stock.</li><li>Record sales to track revenue and estimated profit.</li></ol><div class="notice">Important: Stock is carried forward. Example: buy 5 cans of Spam, use 2 cans in Batch 1 → 3 cans remain for the next batch.</div></div>
+<div class="panel"><h2>Low stock watch</h2><div id="lowStock" class="muted">No inventory items yet.</div></div>
+</section>
+<section class="page" id="inventory">
+<div class="panel"><h2>Inventory & purchases</h2><p class="muted">Add what you bought. Choose a unit (g, kg, ml, L, pieces, cans, packs, etc.). You can edit the unit, quantity and stock value after saving.</p>
+<div class="grid3">
+<div><label>Ingredient / item name</label><input id="newName" placeholder="e.g. Spam"></div>
+<div><label>Unit</label><select id="newUnit"><option value="g">grams (g)</option><option value="kg">kilograms (kg)</option><option value="ml">milliliters (ml)</option><option value="L">liters (L)</option><option value="pcs">pieces (pcs)</option><option value="sheet">sheets</option><option value="can">cans</option><option value="pack">packs</option><option value="bottle">bottles</option><option value="cup">cups</option><option value="tbsp">tablespoons (tbsp)</option><option value="tsp">teaspoons (tsp)</option><option value="other">other</option></select></div>
+<div><label>Quantity purchased</label><input id="newQty" type="number" min="0" step="0.001" placeholder="e.g. 5"></div>
+<div><label>Total amount paid (₱)</label><input id="newCost" type="number" min="0" step="0.01" placeholder="e.g. 208"></div>
+<div><label>Low-stock alert at (optional)</label><input id="newMin" type="number" min="0" step="0.001" placeholder="e.g. 1"></div>
+<div style="display:flex;align-items:end"><button onclick="addPurchase()" style="width:100%;margin:0">+ Add purchase / stock</button></div>
+</div>
+<div class="notice">If you buy the same ingredient again, select the existing item in the purchase form below. The app combines the remaining stock and new purchase using a weighted average cost.</div>
+<div class="tablewrap"><table><thead><tr><th>Item</th><th>Unit</th><th>Available qty</th><th>Cost / unit</th><th>Stock value</th><th>Alert at</th><th>Actions</th></tr></thead><tbody id="inventoryRows"></tbody></table></div>
+<h3>Add another purchase to existing item</h3>
+<div class="grid3"><div><label>Existing item</label><select id="purchaseItem"></select></div><div><label>New quantity</label><input id="purchaseQty" type="number" min="0" step="0.001"></div><div><label>Total purchase cost (₱)</label><input id="purchaseCost" type="number" min="0" step="0.01"></div></div><button onclick="addToExisting()">Add stock</button>
+</div></section>
+<section class="page" id="production">
+<div class="panel"><h2>Record a production batch</h2><div class="grid3">
+<div><label>Production date</label><input id="batchDate" type="date"></div><div><label>Musubi produced (pieces)</label><input id="batchYield" type="number" min="1" value="20"></div><div><label>Other batch expenses (₱)</label><input id="batchOther" type="number" min="0" step="0.01" value="0"></div>
+</div><p class="muted">Enter how much of each ingredient this batch uses. The cost is calculated from your current inventory cost per unit.</p>
+<div class="tablewrap"><table><thead><tr><th>Ingredient</th><th>Available</th><th>Unit</th><th>Used this batch</th><th>Cost used</th></tr></thead><tbody id="usageRows"></tbody></table></div>
+<div class="grid3" style="margin-top:12px"><div><label>Labor cost (₱)</label><input id="batchLabor" type="number" min="0" value="0"></div><div><label>Utilities (₱)</label><input id="batchUtilities" type="number" min="0" value="0"></div><div><label>Packaging cost per piece (₱)</label><input id="batchPackaging" type="number" min="0" step="0.01" value="0"></div></div>
+<div class="notice" id="batchPreview">Enter ingredient usage to preview batch cost.</div><button onclick="recordBatch()">Record batch & deduct used stock</button>
+</div>
+<div class="panel"><h2>Production history</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Pieces</th><th>Ingredient cost</th><th>Other costs</th><th>Total cost</th><th>Cost / piece</th></tr></thead><tbody id="batchHistory"></tbody></table></div></div>
+</section>
+<section class="page" id="equipment">
+<div class="panel"><h2>Durable materials & equipment</h2><p class="muted">Spread the purchase price across its estimated useful production batches. This allocates a small equipment cost to each batch instead of charging the full price every time.</p>
+<div class="grid3"><div><label>Equipment name</label><input id="eqName" placeholder="e.g. Rice cooker"></div><div><label>Purchase price (₱)</label><input id="eqPrice" type="number" min="0"></div><div><label>Estimated lifetime (batches)</label><input id="eqLife" type="number" min="1" value="200"></div></div><button onclick="addEquipment()">+ Add equipment</button>
+<div class="tablewrap"><table><thead><tr><th>Equipment</th><th>Price</th><th>Lifetime batches</th><th>Cost / batch</th><th>Action</th></tr></thead><tbody id="equipmentRows"></tbody></table></div>
+<div class="notice">Equipment allocation per batch = purchase price ÷ estimated lifetime batches. This is a simple internal costing estimate, not formal accounting depreciation.</div></div>
+</section>
+<section class="page" id="sales">
+<div class="panel"><h2>Record sales</h2><div class="grid3"><div><label>Sales date</label><input id="saleDate" type="date"></div><div><label>Quantity sold (pieces)</label><input id="saleQty" type="number" min="1"></div><div><label>Selling price per piece (₱)</label><input id="salePrice" type="number" min="0" step="0.01"></div></div><button onclick="recordSale()">Save sales record</button></div>
+<div class="panel"><h2>Sales summary</h2><div class="cards"><div class="metric"><small>Total revenue</small><strong id="revenue">₱0.00</strong></div><div class="metric"><small>Estimated cost of sold pieces</small><strong id="soldCost">₱0.00</strong></div><div class="metric"><small>Estimated gross profit</small><strong id="grossProfit">₱0.00</strong></div><div class="metric"><small>Pieces sold</small><strong id="piecesSold">0</strong></div></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Qty sold</th><th>Price / piece</th><th>Revenue</th><th>Action</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+<div class="panel"><div class="rowend"><h2>Data backup</h2><button class="light" onclick="exportBackup()">Download backup (JSON)</button></div><p class="muted">Your records are saved in this browser on this device. Download a backup regularly, especially before clearing browser data or changing devices.</p><label>Restore from backup file</label><input id="restoreFile" type="file" accept=".json,application/json" onchange="restoreBackup(event)"><button class="danger" onclick="resetAll()">Reset all business data</button></div>
+</section>
+<footer>Musubi Mood Business Manager · Local browser storage · Keep a backup of your records</footer>
+</main>
+<script>
+const KEY='musubiMoodBusinessV2';
+let db=load();
+function blank(){return {inventory:[],equipment:[],batches:[],sales:[]}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){return blank()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));document.getElementById('saveStatus').textContent='● Saved automatically';render()}
+const money=n=>'₱'+(Number(n)||0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>Number(document.getElementById(id).value)||0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function today(){return new Date().toISOString().slice(0,10)}
+document.getElementById('batchDate').value=today();document.getElementById('saleDate').value=today();
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===b.dataset.page));render()}));
+function addPurchase(){let name=document.getElementById('newName').value.trim(),unit=document.getElementById('newUnit').value.trim(),qty=num('newQty'),cost=num('newCost'),min=num('newMin');if(!name||!unit||qty<=0||cost<0)return alert('Please enter item name, unit, quantity and total cost.');let item={id:crypto.randomUUID(),name,unit,qty,value:cost,min};db.inventory.push(item);['newName','newUnit','newQty','newCost','newMin'].forEach(id=>document.getElementById(id).value='');save()}
+function addToExisting(){let id=document.getElementById('purchaseItem').value,q=num('purchaseQty'),c=num('purchaseCost'),it=db.inventory.find(x=>x.id===id);if(!it||q<=0||c<0)return alert('Select an item and enter a valid quantity and cost.');it.qty+=q;it.value+=c;document.getElementById('purchaseQty').value='';document.getElementById('purchaseCost').value='';save()}
+function editInventory(id){
+ let it=db.inventory.find(x=>x.id===id); if(!it)return;
+ let name=prompt('Ingredient/item name:',it.name); if(name===null)return;
+ let unit=prompt('Unit (g, kg, ml, L, pcs, can, pack, etc.):',it.unit); if(unit===null)return;
+ let qtyText=prompt(`Quantity remaining in ${unit}:`,String(it.qty)); if(qtyText===null)return;
+ let qty=Number(qtyText); if(!Number.isFinite(qty)||qty<0)return alert('Invalid quantity.');
+ let valueText=prompt('Remaining stock value (₱):',String(Number(it.value||0).toFixed(2))); if(valueText===null)return;
+ let value=Number(valueText); if(!Number.isFinite(value)||value<0)return alert('Invalid stock value.');
+ let minText=prompt(`Low-stock alert quantity (in ${unit}):`,String(it.min||0)); if(minText===null)return;
+ let min=Number(minText); if(!Number.isFinite(min)||min<0)return alert('Invalid alert quantity.');
+ it.name=name.trim()||it.name;it.unit=unit.trim()||it.unit;it.qty=qty;it.value=value;it.min=min;save();alert('Inventory item updated and saved!');
+}
+function deleteInventory(id){if(!confirm('Delete this inventory item? Past production records will remain.'))return;db.inventory=db.inventory.filter(x=>x.id!==id);save()}
+function addEquipment(){let name=document.getElementById('eqName').value.trim(),price=num('eqPrice'),life=num('eqLife');if(!name||price<0||life<=0)return alert('Enter equipment name, price and lifetime batches.');db.equipment.push({id:crypto.randomUUID(),name,price,life});['eqName','eqPrice'].forEach(x=>document.getElementById(x).value='');document.getElementById('eqLife').value=200;save()}
+function deleteEquipment(id){db.equipment=db.equipment.filter(x=>x.id!==id);save()}
+function usages(){return db.inventory.map(it=>({it,used:Number(document.querySelector(`[data-use="${it.id}"]`)?.value)||0}))}
+function batchCosts(){let u=usages(),ingredient=u.reduce((s,x)=>s+x.used*(x.it.qty?x.it.value/x.it.qty:0),0),pack=num('batchPackaging')*num('batchYield'),labor=num('batchLabor'),util=num('batchUtilities'),other=num('batchOther'),equip=db.equipment.reduce((s,e)=>s+e.price/e.life,0);return {u,ingredient,pack,labor,util,other,equip,total:ingredient+pack+labor+util+other+equip}}
+function updatePreview(){let c=batchCosts();document.getElementById('batchPreview').textContent=`Estimated batch cost: ${money(c.total)} · Ingredient usage: ${money(c.ingredient)} · Equipment allocation: ${money(c.equip)} · Cost per piece: ${money(c.total/Math.max(1,num('batchYield')))}`}
+function recordBatch(){let y=num('batchYield'),c=batchCosts();if(y<=0)return alert('Enter number of musubi produced.');for(let x of c.u){if(x.used<0||x.used>x.it.qty+1e-9)return alert(`Not enough stock for ${x.it.name}. Available: ${x.it.qty} ${x.it.unit}.`)}if(!confirm(`Record batch of ${y} pieces?\nTotal cost: ${money(c.total)}\nThis will deduct the entered ingredient quantities from inventory.`))return;
+c.u.forEach(x=>{let unitCost=x.it.qty?x.it.value/x.it.qty:0;x.it.qty=Math.max(0,x.it.qty-x.used);x.it.value=Math.max(0,x.it.value-x.used*unitCost)});
+db.batches.unshift({id:crypto.randomUUID(),date:document.getElementById('batchDate').value||today(),yield:y,ingredient:c.ingredient,pack:c.pack,labor:c.labor,utilities:c.util,other:c.other,equip:c.equip,total:c.total,per:c.total/y});document.getElementById('batchOther').value=0;document.getElementById('batchLabor').value=0;document.getElementById('batchUtilities').value=0;document.getElementById('batchPackaging').value=0;render();alert('Batch saved. Used ingredients were deducted; remaining stock is carried forward.')}
+function recordSale(){let q=num('saleQty'),p=num('salePrice');if(q<=0||p<0)return alert('Enter quantity sold and selling price.');db.sales.unshift({id:crypto.randomUUID(),date:document.getElementById('saleDate').value||today(),qty:q,price:p,revenue:q*p});document.getElementById('saleQty').value='';save()}
+function deleteSale(id){db.sales=db.sales.filter(x=>x.id!==id);save()}
+function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='musubi-mood-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.inventory||!x.batches||!x.sales||!x.equipment)throw Error();if(confirm('Replace current business data with this backup?')){db=x;save();alert('Backup restored.')}}catch(err){alert('Invalid backup file.')}};r.readAsText(f)}
+function resetAll(){if(confirm('Permanently clear all Musubi Mood data on this browser? Download a backup first.')){db=blank();save()}}
+function render(){
+document.getElementById('inventoryRows').innerHTML=db.inventory.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.unit)}</td><td>${x.qty.toFixed(3)}</td><td>${money(x.qty?x.value/x.qty:0)}</td><td>${money(x.value)}</td><td>${x.min||'—'}</td><td><button class="light small" onclick="editInventory('${x.id}')">Edit</button> <button class="danger small" onclick="deleteInventory('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No stock yet. Add your first purchase above.</td></tr>';
+document.getElementById('purchaseItem').innerHTML=db.inventory.map(x=>`<option value="${x.id}">${esc(x.name)} (${x.qty} ${esc(x.unit)})</option>`).join('')||'<option value="">No items</option>';
+document.getElementById('usageRows').innerHTML=db.inventory.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty.toFixed(3)}</td><td>${esc(x.unit)}</td><td><input type="number" min="0" max="${x.qty}" step="0.001" value="0" data-use="${x.id}" oninput="updatePreview()"></td><td id="usecost-${x.id}">${money(0)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Add inventory first.</td></tr>';
+document.getElementById('equipmentRows').innerHTML=db.equipment.map(x=>`<tr><td>${esc(x.name)}</td><td>${money(x.price)}</td><td>${x.life}</td><td>${money(x.price/x.life)}</td><td><button class="danger small" onclick="deleteEquipment('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No equipment added yet.</td></tr>';
+document.getElementById('batchHistory').innerHTML=db.batches.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.yield}</td><td>${money(x.ingredient)}</td><td>${money(x.pack+x.labor+x.utilities+x.other+x.equip)}</td><td>${money(x.total)}</td><td>${money(x.per)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No batches recorded yet.</td></tr>';
+let rev=db.sales.reduce((s,x)=>s+x.revenue,0),pieces=db.sales.reduce((s,x)=>s+x.qty,0),soldCost=db.sales.reduce((s,x)=>{let b=db.batches.find(y=>y.date<=x.date);return s+x.qty*(b?.per||0)},0);
+document.getElementById('salesRows').innerHTML=db.sales.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.revenue)}</td><td><button class="danger small" onclick="deleteSale('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">No sales recorded yet.</td></tr>';
+document.getElementById('dashStock').textContent=money(db.inventory.reduce((s,x)=>s+x.value,0));document.getElementById('dashBatches').textContent=db.batches.length;document.getElementById('dashProduced').textContent=db.batches.reduce((s,x)=>s+x.yield,0);document.getElementById('dashSales').textContent=money(rev);
+document.getElementById('revenue').textContent=money(rev);document.getElementById('soldCost').textContent=money(soldCost);document.getElementById('grossProfit').textContent=money(rev-soldCost);document.getElementById('piecesSold').textContent=pieces;
+document.getElementById('lowStock').innerHTML=db.inventory.filter(x=>x.min>0&&x.qty<=x.min).map(x=>`<div>⚠ ${esc(x.name)}: ${x.qty} ${esc(x.unit)} left</div>`).join('')||'No items below their alert levels.';
+updatePreview();
+}
+document.getElementById('production').addEventListener('input',e=>{if(e.target.matches('input'))updatePreview()});
+render();
+</script></body></html>

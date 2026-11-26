@@ -1,0 +1,6 @@
+{
+  "appId": "com.musubimood.businessmanager",
+  "appName": "Musubi Mood",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
